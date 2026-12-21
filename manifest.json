@@ -23,6 +23,8 @@
   "background": {
     "scripts": [
       "mt-providers.js",
+      "selection-utils.js",
+      "selection-bubble.js",
       "background.js"
     ]
   },

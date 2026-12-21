@@ -23,6 +23,27 @@
   "menuOptionsTitle": {
     "message": "Options / Settings"
   },
+  "menuTranslateSelectionTitle": {
+    "message": "Translate selection"
+  },
+  "selectionBubbleTitle": {
+    "message": "Translation"
+  },
+  "selectionBubbleLoading": {
+    "message": "Translating…"
+  },
+  "selectionBubbleError": {
+    "message": "Translation failed. Try again later."
+  },
+  "selectionBubbleConsent": {
+    "message": "Enable a translation provider in Magic Translator settings first."
+  },
+  "selectionBubbleClose": {
+    "message": "Close"
+  },
+  "selectionBubbleNoText": {
+    "message": "Select some text first."
+  },
   "optionsTitle": {
     "message": "Magic Translator — Settings"
   },

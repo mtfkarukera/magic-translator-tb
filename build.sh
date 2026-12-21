@@ -30,6 +30,8 @@ FILES=(
   background.js
   mt-text.js
   mt-providers.js
+  selection-utils.js
+  selection-bubble.js
   translator-injected.js
   setup
   options
