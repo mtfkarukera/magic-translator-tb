@@ -116,7 +116,7 @@ function assurerScriptsEnregistres(forcerReenregistrement = false) {
  * Recrée proprement et séquentiellement les entrées de menu contextuel.
  */
 async function initialiserMenusContextuels() {
-  const ids = ["toggle-translator", "open-options", "open-options-compose"];
+  const ids = ["toggle-translator", "translate-selection", "open-options", "open-options-compose"];
   for (const id of ids) {
     try {
       await browser.menus.remove(id);
@@ -128,6 +128,11 @@ async function initialiserMenusContextuels() {
       id: "toggle-translator",
       title: browser.i18n.getMessage("toggleTranslatorTitle"),
       contexts: ["message_display_action"]
+    });
+    browser.menus.create({
+      id: "translate-selection",
+      title: browser.i18n.getMessage("menuTranslateSelectionTitle") || "Translate selection",
+      contexts: ["selection", "compose_body"]
     });
     browser.menus.create({
       id: "open-options",
@@ -291,10 +296,118 @@ browser.messageDisplayAction.onClicked.addListener((tab) => {
 browser.menus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "toggle-translator") {
     envoyerToggleBanner(tab.id).catch(console.error);
+  } else if (info.menuItemId === "translate-selection") {
+    afficherBulleSelection(info, tab).catch(console.error);
   } else if (info.menuItemId === "open-options" || info.menuItemId === "open-options-compose") {
     browser.runtime.openOptionsPage().catch(console.error);
   }
 });
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 4b. TRADUCTION DE SÉLECTION VIA MENU CONTEXTUEL (BULLE NON INVASIVE)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Vérifie si l'onglet est une fenêtre de rédaction (messageCompose).
+ * @param {number} tabId
+ * @returns {Promise<boolean>}
+ */
+async function estOngletRedaction(tabId) {
+  if (typeof tabId !== "number") return false;
+  try {
+    const onglet = await browser.tabs.get(tabId);
+    return Boolean(onglet && onglet.type === "messageCompose");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Récupère la langue cible courante : sélecteur du bandeau en lecture,
+ * dernière cible mémorisée en rédaction, puis langue de l'interface.
+ */
+async function determinerCibleSelection(tabId, estRedaction) {
+  let bannerTarget = "";
+  let storedTarget = "";
+
+  if (estRedaction) {
+    try {
+      const stocke = await browser.storage.local.get("composeLastTargetLang");
+      storedTarget = (stocke && stocke.composeLastTargetLang) || "";
+    } catch { /* repli sur la langue de l'interface */ }
+  } else {
+    try {
+      const rep = await browser.tabs.sendMessage(tabId, { action: "getTargetLang" });
+      if (rep && rep.success) bannerTarget = rep.target || "";
+    } catch { /* bandeau absent : repli sur la langue de l'interface */ }
+  }
+
+  const uiLanguage = (browser.i18n && browser.i18n.getUILanguage)
+    ? browser.i18n.getUILanguage()
+    : "en";
+
+  return globalThis.MTSelection.determinerLangueCible({ bannerTarget, storedTarget, uiLanguage });
+}
+
+/**
+ * Affiche une bulle isolée contenant la traduction du texte sélectionné,
+ * sans modifier le contenu de l'e-mail (lecture comme rédaction).
+ */
+async function afficherBulleSelection(info, tab) {
+  let ongletCible = tab;
+  if (!ongletCible || typeof ongletCible.id !== "number") {
+    try {
+      const [actif] = await browser.tabs.query({ active: true, currentWindow: true });
+      ongletCible = actif;
+    } catch { /* aucun onglet actif exploitable */ }
+  }
+  if (!ongletCible || typeof ongletCible.id !== "number") return;
+  const tabId = ongletCible.id;
+
+  const nettoyer = globalThis.MTSelection.nettoyerTexteSelection;
+  let texte = nettoyer(info && info.selectionText);
+
+  // Le contexte compose_body peut être actif sans que selectionText soit fourni.
+  if (!texte) {
+    try {
+      const resultats = await browser.scripting.executeScript({
+        target: { tabId: tabId },
+        func: () => {
+          const sel = globalThis.getSelection ? globalThis.getSelection() : null;
+          return sel ? sel.toString() : "";
+        }
+      });
+      texte = nettoyer(resultats && resultats[0] && resultats[0].result);
+    } catch { /* aucune sélection lisible */ }
+  }
+  if (!texte) return;
+
+  const estRedaction = await estOngletRedaction(tabId);
+  const cible = await determinerCibleSelection(tabId, estRedaction);
+  const msg = (cle) => (browser.i18n && browser.i18n.getMessage)
+    ? (browser.i18n.getMessage(cle) || "") : "";
+
+  try {
+    await browser.scripting.executeScript({
+      target: { tabId: tabId },
+      func: globalThis.MTSelectionBubble.afficher,
+      args: [{
+        text: texte,
+        source: "auto",
+        target: cible,
+        strings: {
+          selectionBubbleTitle: msg("selectionBubbleTitle"),
+          selectionBubbleLoading: msg("selectionBubbleLoading"),
+          selectionBubbleError: msg("selectionBubbleError"),
+          selectionBubbleConsent: msg("selectionBubbleConsent"),
+          selectionBubbleClose: msg("selectionBubbleClose")
+        }
+      }]
+    });
+  } catch (erreur) {
+    console.error("[MagicTranslator] Échec de la bulle de sélection :", erreur.message || erreur);
+  }
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 5. RACCOURCI CLAVIER (commands) & FERMETURE D'ONGLET

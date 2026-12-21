@@ -23,6 +23,27 @@
   "menuOptionsTitle": {
     "message": "設定 / オプション"
   },
+  "menuTranslateSelectionTitle": {
+    "message": "選択部分を翻訳"
+  },
+  "selectionBubbleTitle": {
+    "message": "翻訳"
+  },
+  "selectionBubbleLoading": {
+    "message": "翻訳中…"
+  },
+  "selectionBubbleError": {
+    "message": "翻訳に失敗しました。しばらくしてからもう一度お試しください。"
+  },
+  "selectionBubbleConsent": {
+    "message": "まず Magic Translator の設定で翻訳プロバイダーを有効にしてください。"
+  },
+  "selectionBubbleClose": {
+    "message": "閉じる"
+  },
+  "selectionBubbleNoText": {
+    "message": "まずテキストを選択してください。"
+  },
   "optionsTitle": {
     "message": "Magic Translator — 設定"
   },

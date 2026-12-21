@@ -23,6 +23,27 @@
   "menuOptionsTitle": {
     "message": "Opciones / Configuración"
   },
+  "menuTranslateSelectionTitle": {
+    "message": "Traducir selección"
+  },
+  "selectionBubbleTitle": {
+    "message": "Traducción"
+  },
+  "selectionBubbleLoading": {
+    "message": "Traduciendo…"
+  },
+  "selectionBubbleError": {
+    "message": "No se pudo traducir. Inténtalo de nuevo más tarde."
+  },
+  "selectionBubbleConsent": {
+    "message": "Activa primero un proveedor de traducción en los ajustes de Magic Translator."
+  },
+  "selectionBubbleClose": {
+    "message": "Cerrar"
+  },
+  "selectionBubbleNoText": {
+    "message": "Selecciona texto primero."
+  },
   "optionsTitle": {
     "message": "Magic Translator — Configuración"
   },

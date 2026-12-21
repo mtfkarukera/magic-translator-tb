@@ -2087,6 +2087,12 @@
 
     // ── Écoute du message "toggleBanner" envoyé par background.js ─────────
     const gererMessageBg = (message) => {
+      if (message && message.action === "getTargetLang") {
+        return Promise.resolve({
+          success: true,
+          target: ui.selectCible ? ui.selectCible.value : ""
+        });
+      }
       if (message && message.action === "toggleBanner") {
         if (message.alternateTarget && message.alternateTarget !== "none") {
           langueAlternance = message.alternateTarget;

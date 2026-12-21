@@ -23,6 +23,27 @@
   "menuOptionsTitle": {
     "message": "Tùy chọn / Cài đặt"
   },
+  "menuTranslateSelectionTitle": {
+    "message": "Dịch đoạn chọn"
+  },
+  "selectionBubbleTitle": {
+    "message": "Bản dịch"
+  },
+  "selectionBubbleLoading": {
+    "message": "Đang dịch…"
+  },
+  "selectionBubbleError": {
+    "message": "Dịch không thành công. Vui lòng thử lại sau."
+  },
+  "selectionBubbleConsent": {
+    "message": "Trước tiên hãy bật nhà cung cấp dịch trong phần cài đặt của Magic Translator."
+  },
+  "selectionBubbleClose": {
+    "message": "Đóng"
+  },
+  "selectionBubbleNoText": {
+    "message": "Vui lòng chọn văn bản trước."
+  },
   "optionsTitle": {
     "message": "Magic Translator — Cài đặt"
   },
